@@ -68,10 +68,11 @@ def build_tab_task_b_pooled(rows: list[dict]) -> str:
     ref = idx[("bazi", "residual")]
     ctrl_str = f"{ref['controls_only']:.4f}"
     prior_str = f"{ref['age_prior']:.4f}"
+    n_items_str = f"{ref['n_test_items']:,}".replace(",", "{,}")
     lines = [
         r"\begin{table*}[t]",
         r"\centering",
-        rf"\caption{{Headline sealed-test results on the primary benchmark (\texttt{{task\_b\_pooled}}, 5-way 1-year temporal localization, $n = {ref['n_test_items']:,}$ items across $4{{,}}672$ held-out subjects; metric: MRR). Controls-only MRR is ${ctrl_str}$ and empirical age-prior MRR is ${prior_str}$ across every row. Confidence intervals and one-sided $p$-values use $10{{,}}000$ person-level cluster bootstrap resamples. Every row is \textsc{{NO\_GO}}.}}",
+        rf"\caption{{Headline sealed-test results on the primary benchmark (\texttt{{task\_b\_pooled}}, 5-way 1-year temporal localization, $n = {n_items_str}$ items across $4{{,}}672$ held-out subjects; metric: MRR). Controls-only MRR is ${ctrl_str}$ and empirical age-prior MRR is ${prior_str}$ across every row. Confidence intervals and one-sided $p$-values use $10{{,}}000$ person-level cluster bootstrap resamples. Every row is \texttt{{NO\_GO}}.}}",
         r"\label{tab:task_b_pooled}",
         r"\footnotesize",
         r"\setlength{\tabcolsep}{4.5pt}",
@@ -116,7 +117,7 @@ def build_tab_tasks_ac_domains(rows: list[dict]) -> str:
     lines = [
         r"\begin{table*}[t]",
         r"\centering",
-        r"\caption{Residual-mode sealed-test $\Delta = \text{Metric}(\text{Real}) - \text{Metric}(\text{Shuffled})$ across secondary tasks (Accuracy for A1, A2, C) and per-domain Task B models (MRR). Every experiment is \textsc{NO\_GO}. The sole entry with $p < 0.01$ is KP on \texttt{family\_home} ($n = 203$, $p = 0.0044$), which fails the low-fame criterion and is consistent with chance across $144$ tests.}",
+        r"\caption{Residual-mode sealed-test $\Delta = \text{Metric}(\text{Real}) - \text{Metric}(\text{Shuffled})$ across secondary tasks (Accuracy for A1, A2, C) and per-domain Task B models (MRR). Every experiment is \texttt{NO\_GO}. The sole entry with $p < 0.01$ ($^{*}$; KP on \texttt{family\_home}, $n = 203$, $p = 0.0044$) is discussed in the text.}",
         r"\label{tab:tasks_ac_domains}",
         r"\small",
         r"\setlength{\tabcolsep}{4.5pt}",
@@ -158,7 +159,7 @@ def build_tab_slices() -> str:
     lines = [
         r"\begin{table*}[t]",
         r"\centering",
-        r"\caption{Subgroup robustness analysis on sealed-test \texttt{task\_b\_pooled} (residual mode, $\Delta = \text{MRR}_{\text{real}} - \text{MRR}_{\text{shuffled}}$). No subgroup—including highest birth-time accuracy (Rodden AA), exact-day event dates, non-Wikipedia low-fame subjects, or LLM-enriched biographies (Layer 3)—exhibits consistent positive lift.}",
+        r"\caption{Subgroup robustness analysis on sealed-test \texttt{task\_b\_pooled} (residual mode, $\Delta = \text{MRR}_{\text{real}} - \text{MRR}_{\text{shuffled}}$). No subgroup—including highest birth-time accuracy (Rodden AA), exact-day event dates, non-Wikipedia low-fame subjects, or LLM-enriched biographies (Layer 3)—exhibits consistent positive lift; the one slice whose 95\% CI excludes zero on the positive side (KP, low fame) is discussed in the text.}",
         r"\label{tab:slices}",
         r"\small",
         r"\begin{tabular}{l" + "r" * len(cols) + "}",
@@ -271,6 +272,9 @@ def build_fig1_forest(rows: list[dict]) -> str:
         r"  ytick={1,2,3,4,5,6,7,8}," + "\n"
         f"  yticklabels={{{ytick_labels}}},\n"
         r"  xlabel={Residual $\Delta\text{MRR} = \text{MRR}_{\text{real}} - \text{MRR}_{\text{shuffled}}$ (95\% Cluster CI)}," + "\n"
+        r"  xtick={-0.01,0,0.01,0.02}," + "\n"
+        r"  scaled x ticks=false," + "\n"
+        r"  xticklabel style={/pgf/number format/fixed, /pgf/number format/precision=2}," + "\n"
         r"  xmajorgrids=true," + "\n"
         r"  grid style={dotted, gray!50}," + "\n"
         r"  tick label style={font=\footnotesize}," + "\n"
@@ -326,7 +330,7 @@ def build_fig2_pvalues(rows: list[dict]) -> str:
         r"};" + "\n"
         r"\end{axis}" + "\n"
         r"\end{tikzpicture}" + "\n"
-        r"\caption{Quantile--quantile plot of all $144$ sealed-test one-sided $p$-values (8 traditions $\times$ 2 modes $\times$ 9 experiments) against the Uniform$(0,1)$ null diagonal. Observed $p$-values track or lie slightly above the null diagonal ($9/144$ below $0.05$ vs.\ $7.2$ expected by chance), confirming absence of predictive signal.}" + "\n"
+        r"\caption{Quantile--quantile plot of all $144$ sealed-test one-sided $p$-values (8 traditions $\times$ 2 modes $\times$ 9 experiments) against the Uniform$(0,1)$ null diagonal. Observed $p$-values track or lie slightly above the null diagonal ($9/144$ below $0.05$ vs.\ $7.2$ expected by chance), consistent with the absence of predictive signal.}" + "\n"
         r"\label{fig:pvalues}" + "\n"
         r"\end{figure}" + "\n"
     )
