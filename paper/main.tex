@@ -1,0 +1,186 @@
+\documentclass[11pt,twocolumn]{article}
+
+\usepackage[margin=0.75in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{natbib}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+}
+
+\title{\textbf{A Large-Scale Multi-Tradition Empirical Evaluation of Astrological Life-Event Timing Systems on Verified Biographical Data}}
+
+\author{
+  Harsha Wardhana B.\thanks{Corresponding author: \texttt{harshawardhanab@gmail.com}} \\
+  Independent Researcher
+}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Astrological traditions across South Asia, the Mediterranean, and East Asia claim that longitudinal timing systems—such as planetary periods (dashas), transits, solar returns, progressions, zodiacal releasing, and luck pillars—correlate with the timing of major life events. Prior empirical studies have primarily evaluated small samples of human astrologers or static sun-sign personality traits rather than large-scale longitudinal timing. We present a pre-specified, leak-free computational evaluation of seven classical timing systems spanning three independent traditions—Parashari Vedic, Jaimini (Chara Dasha), Tajika/Varshaphal, Krishnamurti Paddhati (KP), Modern Western (Tropical), Hellenistic Time-Lords, and Chinese BaZi (Four Pillars)—on $31{,}173$ verified Rodden AA/A birth charts ($142{,}586$ benchmark items across three timing tasks; $21{,}231$ held-out items on a sealed test split). Every system is evaluated against an age-, gender-, and birth-rating-matched \emph{Shuffled-Chart} control and a demographic \emph{Controls-Only} baseline using gradient-boosted trees in both standard and out-of-fold residual-boosting (\texttt{init\_score}) modes, alongside $38$ standalone classical textbook rules tested with Benjamini--Hochberg FDR correction. On the sealed test split, evaluated once after code freeze, \textbf{0 of 144} machine-learning experiments pass the pre-specified Go/No-Go gate, no tradition exceeds the controls-only baseline ($0.5222$ MRR) on the primary 5-way temporal localization task ($n = 7{,}788$), every residual-mode 95\% person-level cluster bootstrap confidence interval straddles zero within $\pm 0.011$ MRR, and \textbf{0 of 38} classical rules survive FDR ($\min q = 0.528$). These null results persist across Rodden AA birth times, exact-day event dates, low-fame subjects, and Wikipedia-enriched biographies. All ephemeris engines and evaluation code are released as a self-contained open-source package on \texttt{pyswisseph} at \url{https://github.com/harshavardhanab/astro-timing-benchmark}.
+\end{abstract}
+
+% ==========================================================================
+\section{Introduction}
+\label{sec:intro}
+
+A central claim of classical astrology is not merely static character description, but \emph{predictive timing}: that planetary cycles, house activations, and calendrical pillars computed from an individual's birth instant and location indicate when major life events—such as marriage, career milestones, illness, childbirth, legal crises, or bereavement—are more likely to occur. Unlike sun-sign horoscopes, traditional timing frameworks require exact birth times and coordinates to compute ascendants, house cusps, divisional charts, and time-lord schedules.
+
+Empirical tests of astrology have historically fallen into two categories. Double-blind trials of human practitioners—including \citet{carlson1985double} in \emph{Nature} ($n = 116$ charts), \citet{narlikar2009statistical} testing $27$ Vedic astrologers on $200$ horoscopes, and \citet{greenberg2024astrology}—found practitioner accuracy indistinguishable from chance, while large-sample statistical studies such as \citet{dean2003is} and \citet{hartmann2006personality} ($n > 15{,}000$) focused on static personality or intelligence traits from Western sun signs rather than longitudinal life-event timing. Two recurring methodological objections remain open in the literature: (i) human trials have small sample sizes and test practitioner skill rather than whether the underlying symbolic features carry weak statistical signal, and (ii) negative findings in one school (typically Western sun signs) do not directly test distinct mathematical traditions such as Parashari Vedic, Jaimini, Tajika/Varshaphal, Krishnamurti Paddhati (KP), Hellenistic Zodiacal Releasing, or Chinese BaZi.
+
+We address both gaps directly with a large-scale, leak-free computational benchmark built on $31{,}173$ Rodden AA/A biographical timelines ($142{,}586$ task items). Our contributions are:
+\begin{enumerate}
+  \item \textbf{Leak-free longitudinal timing benchmark:} Three complementary timing tasks (contrastive choice, 5-way 1-year localization, and open-window event detection) with whole-calendar-year decoy placement (preventing seasonal Sun-sign leakage) and within-split age-, gender-, and rating-matched \emph{Shuffled-Chart} controls.
+  \item \textbf{Seven open-source timing engines across three world traditions:} Self-contained textbook implementations on \texttt{pyswisseph} covering four Vedic schools (Parashari, Jaimini, Varshaphal, KP), two Western/Mediterranean systems (Modern Tropical and Hellenistic Time-Lords), and Chinese BaZi.
+  \item \textbf{Pre-specified statistical protocol with residual boosting and a sealed test split:} Evaluating both standard LightGBM and 5-fold person-grouped residual boosting (\texttt{init\_score} on demographic controls) alongside $38$ standalone classical rules with Benjamini--Hochberg FDR correction, with the held-out test split evaluated exactly once after code freeze.
+\end{enumerate}
+
+% ==========================================================================
+\section{Dataset and Benchmark Design}
+\label{sec:dataset}
+
+\subsection{Biographical Cohort and Filtering}
+Biographical records with verified birth metadata (UTC timestamp, latitude, longitude, gender, and Rodden accuracy rating) were assembled from Astro-Databank (Layer 1) and cross-linked to Wikidata structured life events (Layer 2), supplemented by a $1{,}961$-person stratified Wikipedia LLM-extraction pilot (Layer 3) to test sensitivity to denser biography coverage. Events are deduplicated across sources into $33$ canonical event types partitioned into $7$ mutually exclusive life domains: \texttt{relationship\_7h}, \texttt{career\_10h}, \texttt{health\_mortality\_6h\_8h}, \texttt{finance\_2h\_11h}, \texttt{family\_home\_4h\_5h}, \texttt{legal\_crisis\_6h\_12h}, and \texttt{foreign\_spiritual\_9h\_12h}.
+
+We retain only subjects with Rodden rating \texttt{AA} (birth certificate/registry, $24{,}992$ people, $80.2\%$) or \texttt{A} (from memory/family record, $6{,}181$ people, $19.8\%$), binary recorded gender ($23{,}477$ male, $7{,}696$ female), finite coordinates, and at least one eligible non-posthumous, non-approximate, non-Julian event with confidence $\ge 0.70$. This yields $31{,}173$ eligible subjects, partitioned deterministically via SHA-256 hash into \texttt{train} ($21{,}823$; $70\%$), \texttt{dev} ($4{,}678$; $15\%$), and a sealed \texttt{test} split ($4{,}672$; $15\%$), stratified jointly by \texttt{(rodden\_rating, birth\_decade, event\_count\_bucket, has\_layer3)}. All personally identifying fields (names, URLs, place strings) are stripped from task files.
+
+\subsection{Timing Tasks}
+Every benchmark item operates on 1-year candidate windows (calendar year with July 2 midpoint for year-precision events; $\pm 182$ days around the 15th or exact day for month/day-precision events):
+\begin{itemize}
+  \item \textbf{Task B (Primary — 5-Way Temporal Localization):} Given a target event type (13 high-priority types including marriage, divorce, career milestone/setback, illness, surgery/trauma, death, childbirth, litigation, imprisonment) and five non-overlapping 1-year windows (\texttt{W1}--\texttt{W5}) spaced $\ge 2$ years apart, rank the windows. Evaluated by tie-aware Mean Reciprocal Rank (MRR). Counts: $36{,}679$ train / $7{,}834$ dev / $7{,}788$ test.
+  \item \textbf{Task A (Contrastive Window Choice):} Binary choice between two disjoint 1-year windows spaced $2$--$8$ years apart: \texttt{A1\_polarity} (positive vs.\ negative event, excluding \texttt{death\_self}) and \texttt{A2\_domain} (which window contained the asked domain). Evaluated by Accuracy. Counts: $11{,}242$ train / $2{,}434$ dev / $2{,}439$ test.
+  \item \textbf{Task C (Event vs.\ Quiet Window):} Balanced binary classification of event windows vs.\ age-matched quiet windows ($\ge 2$ years from any recorded event). Evaluated by Accuracy. Counts: $52{,}076$ train / $11{,}090$ dev / $11{,}004$ test.
+\end{itemize}
+
+\subsection{Anti-Leakage Engineering}
+Three subtle leakage channels were eliminated by construction:
+\begin{enumerate}
+  \item \textbf{Whole-calendar-year decoys (seasonality control):} Decoy and quiet windows are placed at whole-calendar-year offsets from the true midpoint (same month and day). Random-day decoys would allow a real chart's natal Sun sign combined with fractional age to reveal the window's calendar season—a cue unavailable to a shuffled chart.
+  \item \textbf{Post-death decoys for \texttt{death\_self}:} Decoys for \texttt{death\_self} are permitted up to $\min(\text{age } 90, \text{snapshot\_date})$, preventing death from trivially being the chronologically latest window.
+  \item \textbf{Matched Shuffled-Chart control:} Each person $P$ is deterministically paired within the same split to a partner $Q \neq P$ sharing identical gender and Rodden rating, a different birth date, and $|\text{birth\_year}(Q) - \text{birth\_year}(P)| \le 1$ (fallback $\le 3, 5$). In \texttt{shuffled} mode, $Q$'s chart, dashas, solar returns, and transits are evaluated at $\text{midpoint} + (\text{birth\_date}_Q - \text{birth\_date}_P)$—preserving exact age in days and calendar era—while all four demographic controls (\texttt{age\_mid}, \texttt{age\_mid\_sq}, \texttt{gender\_is\_male}, \texttt{birth\_year}) remain $P$'s.
+\end{enumerate}
+
+% ==========================================================================
+\section{Astrological Timing Systems}
+\label{sec:systems}
+
+All seven systems are implemented as self-contained textbook modules in Python + \texttt{pyswisseph} (v2.10.03), summarized in Table~\ref{tab:systems}. Following preliminary development ablations showing that ~110 static natal high-cardinality categorical features (e.g., 27-category Moon nakshatra, 12-category planet signs) caused severe overfitting—degrading both \texttt{real} and \texttt{shuffled} well below \texttt{controls\_only}—each tradition exposes a compact set of $26$--$32$ numeric/binary window-varying timing features with zero static astrological categoricals.
+
+\begin{table}[t]
+\centering
+\caption{Summary of the seven evaluated timing systems plus the combined Vedic model. All engines use \texttt{pyswisseph} with zero external proprietary dependencies.}
+\label{tab:systems}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llcr}
+\toprule
+Tradition & Astronomical Basis & Feats & Rules \\
+\midrule
+Parashari (compact) & Lahiri, Whole Sign, 9 Grahas & 32 & 10 \\
+Jaimini & Lahiri, Chara Dasha, Arudhas & 28 & 3 \\
+Tajika / Varshaphal & Lahiri Solar Return, Muntha & 26 & 6 \\
+Krishnamurti (KP) & KP Ayanamsha, Placidus, 249 Subs & 26 & 3 \\
+Modern Western & Tropical, 10 Planets, Prog./SA/SR & 30 & 6 \\
+Hellenistic & Tropical WS, Profections, ZR & 26 & 4 \\
+Chinese BaZi & Tropical JieQi, 4 Pillars, Da Yun & 28 & 6 \\
+\midrule
+Combined Vedic & Concatenation of 4 Vedic schools & 112 & --- \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Briefly: \textbf{Parashari} \citep{parashara_bphs} computes Lahiri whole-sign D1/D9/target-varga charts, Vimshottari Mahadasha/Antardasha (MD/AD), K.N.\ Rao double transit, and Sade Sati; \textbf{Jaimini} \citep{rao1995jaimini} computes 7-Karaka Chara Karakas, Arudha Padas (\texttt{AL}, \texttt{UL}, \texttt{A4}--\texttt{A10}), Rashi Drishti, and K.N.\ Rao Chara Dasha; \textbf{Tajika/Varshaphal} solves exact annual sidereal Solar Returns with Muntha, Tajika Neelakanthi Varshesha, Ithasala/Easarapha orbs, and domain Sahams; \textbf{KP} uses KP ayanamsha, Placidus cusps, 249 Vimshottari sub-lords, and 4-level house significators; \textbf{Modern Western} combines outer-planet transits (Saturn, Uranus, Neptune, Pluto hard/soft orbs), day-for-a-year secondary progressions, solar arc directions, and tropical solar returns; \textbf{Hellenistic} \citep{valens_anthology} implements annual profections with sect and Zodiacal Releasing (360-day Egyptian year, Lots of Fortune and Spirit, peak periods, and 211-month Loosing of the Bond); and \textbf{Chinese BaZi} computes exact tropical Solar Terms (\texttt{JieQi}), Local Mean Solar Time Four Pillars (LiChun year boundary, 23:00 Zi-hour rollover), 10-year Luck Pillars (\texttt{Da Yun}, 3 days = 1 year), Annual Pillars (\texttt{Liu Nian}), Ten Gods, and Earthly Branch clashes, combines, harmonies, and punishments.
+
+% ==========================================================================
+\section{Experimental Protocol and Statistical Inference}
+\label{sec:methods}
+
+\subsection{Standard and Residual Gradient Boosting}
+For each of the $8$ systems and $9$ benchmark experiments (\texttt{task\_b\_pooled}, $5$ per-domain Task B models with $\ge 500$ train items, \texttt{A1\_polarity}, \texttt{A2\_domain}, and \texttt{task\_c}), we train LightGBM \citep{ke2017lightgbm} (\texttt{lambdarank} with \texttt{map@5} for Task B; \texttt{binary} log-loss for Tasks A and C; fixed regularization \texttt{num\_leaves=31}, \texttt{min\_child\_samples=50}, \texttt{colsample\_bytree=0.7}, \texttt{reg\_alpha=1.0}, \texttt{reg\_lambda=5.0}) across three identical runs (\texttt{real}, \texttt{shuffled}, \texttt{controls\_only}) plus an empirical 2-year age-prior baseline.
+
+Crucially, we evaluate every experiment in two modes:
+\begin{enumerate}
+  \item \textbf{Standard mode:} Joint training on controls + astrological features.
+  \item \textbf{Residual mode (\texttt{init\_score}):} Out-of-fold 5-fold person-grouped raw margins from \texttt{controls\_only} serve as fixed \texttt{init\_score} on \texttt{train}, and full-train \texttt{controls\_only} margins serve as \texttt{init\_score} on \texttt{dev}/\texttt{test}. The astrological booster ($\text{lr} = 0.02$, early stopping $50$) can only learn residuals atop demographic priors; if it cannot strictly improve \texttt{dev} MRR/log-loss over \texttt{init\_score}, it falls back cleanly to $0$ trees. This prevents noise columns from degrading the demographic baseline and yields razor-tight confidence intervals.
+\end{enumerate}
+
+\subsection{Inference, Gate, and Univariate Rules}
+Primary inference compares \texttt{real} minus \texttt{shuffled} via a $10{,}000$-resample \textbf{person-level cluster bootstrap} (resampling \texttt{person\_id}s with replacement to account for within-person correlation across multiple items). A pre-specified Go/No-Go gate requires simultaneously: (i) $\Delta \ge +0.020$ MRR (Task B) or $+0.025$ Accuracy (Tasks A/C), (ii) 95\% CI lower bound $> 0$ and one-sided $p < 0.01$, (iii) positive point estimate on the non-Wikipedia \texttt{is\_low\_fame} slice, and (iv) a one-sided bootstrap sanity check confirming \texttt{shuffled} does not statistically exceed \texttt{controls\_only} ($p < 0.01$ and $\text{CI}_{\text{low}} > 0$).
+
+To rule out the objection that decision trees might miss simple classical rules, we separately evaluate $38$ parameter-free textbook rules (e.g., K.N.\ Rao double transit on 7H/7L for marriage, Sade Sati for health, Jaimini Chara Dasha on UL/DK, KP 2--7--11 significators, Western Saturn transits, Hellenistic ZR peak periods, BaZi Spouse Palace clashes/combines) on Task B. For each item, $d = a_{\text{true}} - \frac{1}{4}\sum_{j \neq \text{true}} a_j$, and we bootstrap the paired difference $\bar{d}_{\text{real}} - \bar{d}_{\text{shuffled}}$ with two-sided $p$-values adjusted via Benjamini--Hochberg FDR \citep{benjamini1995controlling} ($q < 0.05$).
+
+All feature engineering, hyperparameters, and sanity-gate definitions were finalized strictly on \texttt{dev}. After freezing the codebase at commit \texttt{93e2085}, the sealed \texttt{test} split was evaluated \textbf{exactly once}.
+
+% ==========================================================================
+\section{Results (Sealed Test Split)}
+\label{sec:results}
+
+\input{tables/tab_task_b_pooled.tex}
+
+\subsection{Primary Benchmark (\texttt{task\_b\_pooled})}
+Table~\ref{tab:task_b_pooled} and Figure~\ref{fig:forest} present the sealed-test results on \texttt{task\_b\_pooled} ($n = 7{,}788$). Every one of the $16$ rows ($8$ systems $\times$ $2$ modes) is \textsc{NO\_GO}:
+\begin{itemize}
+  \item \textbf{No system beats demographic controls:} \texttt{controls\_only} achieves $0.5222$ MRR (well above the $0.4839$ age-prior baseline and $0.4567$ uniform chance), and \texttt{real} never exceeds $0.5222$ in any tradition or mode.
+  \item \textbf{Tight null bounds in residual mode:} Every residual 95\% CI straddles zero—from Chinese BaZi ($-0.0005$, $[-0.0018, +0.0007]$) and Varshaphal ($-0.0013$, $[-0.0042, +0.0016]$) to Parashari ($+0.0050$, $[-0.0008, +0.0109]$).
+  \item \textbf{Standard-mode noise exposed by residual boosting:} Two standard-mode rows show nominal uncorrected $p < 0.05$ (Jaimini $+0.0082$, $p = 0.023$; Hellenistic $+0.0090$, $p = 0.011$), but in both cases \texttt{real} remains below \texttt{controls\_only} ($0.5178$ and $0.5190$ vs.\ $0.5222$) because \texttt{shuffled} overfit slightly more. Both flip \emph{negative} in residual mode ($-0.0013$ and $-0.0020$).
+\end{itemize}
+
+\input{figures/fig1_forest.tex}
+
+\subsection{Secondary Tasks and Per-Domain Models}
+Across all $144$ sealed-test experiments ($8$ systems $\times$ $2$ modes $\times$ $9$ experiments), \textbf{0 of 144 pass the Go/No-Go gate}. Table~\ref{tab:tasks_ac_domains} reports residual-mode deltas across Tasks A1, A2, C, and the five per-domain Task B models. Figure~\ref{fig:pvalues} plots the empirical distribution of all $144$ one-sided $p$-values against the $\text{Uniform}(0,1)$ null diagonal: exactly $9/144$ ($6.25\%$) fall below $p < 0.05$, matching the $7.2$ expected by chance. The sole experiment with $p < 0.01$ is KP residual on \texttt{task\_b\_family\_home\_4h\_5h} ($n = 203$, $\Delta = +0.0354$, $p = 0.0044$), which fails the low-fame availability criterion, reflects a $-0.0167$ dip of \texttt{shuffled} below \texttt{controls\_only}, did not appear on \texttt{dev}, and is expected under $144$ multiple comparisons ($144 \times 0.0044 \approx 0.63$).
+
+\input{tables/tab_tasks_ac_domains.tex}
+\input{figures/fig2_pvalues.tex}
+
+\subsection{Subgroup Robustness}
+Table~\ref{tab:slices} breaks down residual-mode \texttt{task\_b\_pooled} across birth-time quality (\texttt{AA} vs.\ \texttt{A}), event date precision (\texttt{day} vs.\ \texttt{year}), fame (\texttt{is\_low\_fame=True}), and Wikipedia enrichment (\texttt{has\_layer3=True}). Restricting to the highest-accuracy Rodden AA charts ($n = 6{,}307$) or exact-day event dates ($n = 4{,}630$) produces no emergent signal.
+
+\input{tables/tab_slices.tex}
+
+\subsection{Univariate Classical Rules}
+Table~\ref{tab:univariate} reports $20$ representative rules from the $38$-rule classical suite on sealed Task B test items ($2$ of $40$ catalogued rules—Parashari dasha-lord activation for finance and foreign/spiritual—had $0$ Task B items and were skipped). \textbf{Zero of 38 rules survive Benjamini--Hochberg FDR} ($\min q = 0.528$). Notably, the seven smallest raw $p$-values all have \emph{negative} paired differences (\texttt{real} activating less frequently on the true window than \texttt{shuffled}).
+
+\input{tables/tab_univariate.tex}
+
+% ==========================================================================
+\section{Discussion and Limitations}
+\label{sec:discussion}
+
+Our findings provide strong statistical evidence against the hypothesis that classical tabular timing features from Vedic, Western, Hellenistic, or Chinese astrology predict life-event timing beyond demographic priors. The tight residual confidence intervals ($\pm 0.002$--$0.011$ MRR on $n = 7{,}788$) rule out not only large practical effects ($\ge +0.020$ MRR) but also modest statistical lifts across seven independent mathematical formalisms.
+
+Several scope boundaries should be stated clearly:
+\begin{enumerate}
+  \item \textbf{Midpoint sampling of 1-year windows:} Transits and dashas are evaluated at each 1-year window's midpoint rather than aggregated continuously across all $365$ days. However, the null holds identically on the $4{,}630$ exact-day events (\texttt{date\_precision=day}), where the midpoint \emph{is} the exact event date, making midpoint discretization unlikely to explain the null.
+  \item \textbf{Formalized rules vs.\ human synthesis:} This study tests explicit, reproducible mathematical features and textbook rules, not unstructured intuitive chart synthesis or retrospective birth-time rectification.
+  \item \textbf{Cohort composition:} Astro-Databank is predominantly Western and skewed toward notable historical and contemporary figures ($80\%$ male, $84\%$ with Wikipedia biographies), though the non-Wikipedia \texttt{is\_low\_fame} slice ($n = 764$ test items) yields the same null.
+  \item \textbf{Excluded variants:} Within each tradition, practitioners employ additional sub-techniques (e.g., Shadbala, Nadi astrology, secondary house systems, Pratyantardasha sub-sub-periods, or multi-day Luck Pillar interactions) beyond the canonical textbook definitions evaluated here.
+\end{enumerate}
+
+% ==========================================================================
+\section{Conclusion and Reproducibility}
+\label{sec:conclusion}
+
+Across $31{,}173$ verified birth charts, $7$ major astrological timing systems from three independent world traditions, $144$ held-out gradient-boosted experiments, and $38$ FDR-controlled classical rules, we find no evidence that astrological timing features improve life-event timing prediction over matched shuffled-chart or demographic controls.
+
+All ephemeris engines, benchmark builders, statistical tests, and artifact-generation scripts are open-source and self-contained on \texttt{pyswisseph} (v2.10.03), Python 3.12.12, LightGBM 4.7.0, and NumPy 2.5.5, and are available at \url{https://github.com/harshavardhanab/astro-timing-benchmark} (release tag \texttt{v1.0.0}). The sealed test run used development commit \texttt{93e2085c}, recorded in \texttt{results/p5\_test/RUN\_INFO.txt}. To respect Astro-Databank's terms of use, neither the scraped pages nor the person-level dataset derived from them are redistributed; the repository provides the complete ingestion, deduplication, split-generation, evaluation, and LaTeX-table pipeline alongside the archived aggregate test summaries (\texttt{results/p5\_test/}).
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

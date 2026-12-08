@@ -1,0 +1,36 @@
+\begin{table*}[t]
+\centering
+\caption{Headline sealed-test results on the primary benchmark (\texttt{task\_b\_pooled}, 5-way 1-year temporal localization, $n = 7,788$ items across $4{,}672$ held-out subjects; metric: MRR). Controls-only MRR is $0.5222$ and empirical age-prior MRR is $0.4839$ across every row. Confidence intervals and one-sided $p$-values use $10{,}000$ person-level cluster bootstrap resamples. Every row is \textsc{NO\_GO}.}
+\label{tab:task_b_pooled}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{llrrrrlr}
+\toprule
+Tradition & Mode & Real & Shuffled & Controls & $\Delta$ (Real $-$ Shuf.) & 95\% Cluster CI & $p$ \\
+\midrule
+Parashari (compact) & standard & 0.4883 & 0.5111 & 0.5222 & $-$0.0227 & [$-$0.0303, $-$0.0151] & 1.000 \\
+ & residual & 0.5200 & 0.5150 & 0.5222 & $+$0.0050 & [$-$0.0008, $+$0.0109] & 0.049 \\
+\addlinespace[2pt]
+Jaimini (Chara Dasha) & standard & 0.5178 & 0.5096 & 0.5222 & $+$0.0082 & [$+$0.0002, $+$0.0163] & 0.023 \\
+ & residual & 0.5209 & 0.5222 & 0.5222 & $-$0.0013 & [$-$0.0040, $+$0.0014] & 0.833 \\
+\addlinespace[2pt]
+Tajika / Varshaphal & standard & 0.5114 & 0.5078 & 0.5222 & $+$0.0035 & [$-$0.0044, $+$0.0117] & 0.188 \\
+ & residual & 0.5222 & 0.5235 & 0.5222 & $-$0.0013 & [$-$0.0042, $+$0.0016] & 0.822 \\
+\addlinespace[2pt]
+Krishnamurti Paddhati (KP) & standard & 0.5012 & 0.5094 & 0.5222 & $-$0.0082 & [$-$0.0156, $-$0.0008] & 0.984 \\
+ & residual & 0.5216 & 0.5196 & 0.5222 & $+$0.0020 & [$-$0.0020, $+$0.0060] & 0.165 \\
+\addlinespace[2pt]
+Modern Western (Tropical) & standard & 0.5085 & 0.5109 & 0.5222 & $-$0.0024 & [$-$0.0107, $+$0.0061] & 0.711 \\
+ & residual & 0.5209 & 0.5217 & 0.5222 & $-$0.0009 & [$-$0.0056, $+$0.0039] & 0.635 \\
+\addlinespace[2pt]
+Hellenistic Time-Lords & standard & 0.5190 & 0.5100 & 0.5222 & $+$0.0090 & [$+$0.0013, $+$0.0168] & 0.011 \\
+ & residual & 0.5205 & 0.5226 & 0.5222 & $-$0.0020 & [$-$0.0067, $+$0.0026] & 0.798 \\
+\addlinespace[2pt]
+Chinese BaZi (4 Pillars) & standard & 0.5093 & 0.5043 & 0.5222 & $+$0.0051 & [$-$0.0022, $+$0.0125] & 0.090 \\
+ & residual & 0.5222 & 0.5227 & 0.5222 & $-$0.0005 & [$-$0.0018, $+$0.0007] & 0.798 \\
+\addlinespace[2pt]
+Combined Vedic (4 schools) & standard & 0.5041 & 0.5060 & 0.5222 & $-$0.0019 & [$-$0.0099, $+$0.0064] & 0.676 \\
+ & residual & 0.5222 & 0.5248 & 0.5222 & $-$0.0026 & [$-$0.0076, $+$0.0022] & 0.856 \\
+\bottomrule
+\end{tabular}
+\end{table*}

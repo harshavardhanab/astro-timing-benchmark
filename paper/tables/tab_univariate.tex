@@ -1,0 +1,33 @@
+\begin{table*}[t]
+\centering
+\caption{Representative standalone classical timing rules evaluated on the sealed Task B test split ($n = 7{,}788$ total items). Per item, $d = a_{\text{true}} - \frac{1}{4}\sum_{j \neq \text{true}} a_j$; paired difference is $\bar{d}_{\text{real}} - \bar{d}_{\text{shuffled}}$ with two-sided person-level cluster bootstrap $p$ and Benjamini--Hochberg $q$ computed across all $38$ tested rules. Zero of $38$ rules survive FDR ($q < 0.05$; $\min q = 0.528$).}
+\label{tab:univariate}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrrrlr}
+\toprule
+Rule & Tradition & $n$ & Base & Paired $\Delta d$ & 95\% CI & $p$ & $q_{\text{BH}}$ \\
+\midrule
+\texttt{pa\_double\_transit\_7h7l\_marriage} & parashari & 995 & 0.318 & $-$0.0158 & [$-$0.0638, $+$0.0332] & 0.530 & 0.975 \\
+\texttt{pa\_double\_transit\_10h10l\_career} & parashari & 1726 & 0.328 & $-$0.0110 & [$-$0.0472, $+$0.0267] & 0.564 & 0.975 \\
+\texttt{pa\_sade\_sati\_health} & parashari & 2419 & 0.251 & $-$0.0284 & [$-$0.0565, $-$0.0013] & 0.042 & 0.528 \\
+\texttt{pa\_dasha\_lord\_target\_pooled} & parashari & 7788 & 0.337 & $+$0.0059 & [$-$0.0098, $+$0.0214] & 0.451 & 0.953 \\
+\texttt{jr\_marriage\_ul\_dk} & jaimini & 995 & 0.800 & $-$0.0048 & [$-$0.0419, $+$0.0324] & 0.810 & 0.987 \\
+\texttt{jr\_career\_a10\_amk} & jaimini & 3669 & 0.787 & $-$0.0064 & [$-$0.0274, $+$0.0138] & 0.549 & 0.975 \\
+\texttt{jr\_health\_gk\_8h} & jaimini & 2419 & 0.785 & $-$0.0022 & [$-$0.0267, $+$0.0223] & 0.875 & 0.987 \\
+\texttt{vr\_muntha\_dusthana\_health} & varshaphal & 2419 & 0.246 & $-$0.0010 & [$-$0.0246, $+$0.0227] & 0.961 & 0.987 \\
+\texttt{vr\_ithasala\_lagna\_7l} & varshaphal & 995 & 0.128 & $-$0.0204 & [$-$0.0519, $+$0.0105] & 0.201 & 0.953 \\
+\texttt{vr\_karma\_saham} & varshaphal & 1726 & 0.321 & $-$0.0439 & [$-$0.0807, $-$0.0074] & 0.019 & 0.528 \\
+\texttt{kpr\_md\_ad\_2\_7\_11} & kp & 995 & 0.624 & $-$0.0231 & [$-$0.0634, $+$0.0161] & 0.250 & 0.953 \\
+\texttt{kpr\_md\_ad\_2\_6\_10\_11} & kp & 1726 & 0.797 & $+$0.0104 & [$-$0.0163, $+$0.0369] & 0.440 & 0.953 \\
+\texttt{wm\_saturn\_hard\_target\_health} & western\_modern & 2419 & 0.190 & $-$0.0197 & [$-$0.0443, $+$0.0059] & 0.130 & 0.885 \\
+\texttt{wm\_prog\_sun\_moon\_hit\_pooled} & western\_modern & 7788 & 0.409 & $-$0.0074 & [$-$0.0250, $+$0.0102] & 0.417 & 0.953 \\
+\texttt{wm\_sa\_hard\_target\_pooled} & western\_modern & 7788 & 0.623 & $-$0.0097 & [$-$0.0276, $+$0.0084] & 0.304 & 0.953 \\
+\texttt{hl\_zrs\_peak\_career} & hellenistic & 3669 & 0.111 & $-$0.0070 & [$-$0.0213, $+$0.0070] & 0.333 & 0.953 \\
+\texttt{hl\_zrf\_lb\_pooled} & hellenistic & 7788 & 0.328 & $-$0.0021 & [$-$0.0177, $+$0.0129] & 0.798 & 0.987 \\
+\texttt{bzr\_spouse\_palace\_trigger\_marriage} & bazi & 995 & 0.170 & $+$0.0063 & [$-$0.0342, $+$0.0467] & 0.770 & 0.987 \\
+\texttt{bzr\_officer\_star\_career} & bazi & 1726 & 0.362 & $-$0.0168 & [$-$0.0536, $+$0.0203] & 0.389 & 0.953 \\
+\texttt{bzr\_day\_clash\_or\_fanyin\_health} & bazi & 2419 & 0.116 & $-$0.0158 & [$-$0.0365, $+$0.0047] & 0.140 & 0.885 \\
+\bottomrule
+\end{tabular}
+\end{table*}

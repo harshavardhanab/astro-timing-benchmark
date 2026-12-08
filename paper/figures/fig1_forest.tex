@@ -1,0 +1,44 @@
+\begin{figure}[t]
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}
+\begin{axis}[
+  width=7.5cm,
+  height=6.0cm,
+  xmin=-0.012, xmax=0.025,
+  ymin=0.4, ymax=8.6,
+  ytick={1,2,3,4,5,6,7,8},
+  yticklabels={Combined Vedic (4 schools), Chinese BaZi (4 Pillars), Hellenistic Time-Lords, Modern Western (Tropical), Krishnamurti Paddhati (KP), Tajika / Varshaphal, Jaimini (Chara Dasha), Parashari (compact)},
+  xlabel={Residual $\Delta\text{MRR} = \text{MRR}_{\text{real}} - \text{MRR}_{\text{shuffled}}$ (95\% Cluster CI)},
+  xmajorgrids=true,
+  grid style={dotted, gray!50},
+  tick label style={font=\footnotesize},
+  label style={font=\footnotesize},
+]
+\addplot[black, dashed, line width=0.7pt] coordinates {(0, 0.4) (0, 8.6)};
+\addplot[red!75!black, dotted, line width=0.9pt] coordinates {(0.020, 0.4) (0.020, 8.6)};
+\node[anchor=south east, font=\scriptsize, text=red!75!black] at (axis cs:0.0195,0.6) {Gate ($+0.020$)};
+\addplot[
+  only marks,
+  mark=*,
+  mark size=2.2pt,
+  color=blue!70!black,
+  error bars/.cd,
+  x dir=both, x explicit,
+  error bar style={line width=0.9pt},
+] table[row sep=crcr, x index=0, y index=1, x error minus index=2, x error plus index=3] {
+  0.00498 8 0.00583 0.00596 \\
+  -0.00128 7 0.00267 0.00264 \\
+  -0.00131 6 0.00287 0.00290 \\
+  0.00195 5 0.00398 0.00403 \\
+  -0.00085 4 0.00474 0.00473 \\
+  -0.00203 3 0.00466 0.00465 \\
+  -0.00053 2 0.00126 0.00126 \\
+  -0.00264 1 0.00491 0.00485 \\
+};
+\end{axis}
+\end{tikzpicture}%
+}
+\caption{Residual-mode sealed-test $\Delta\text{MRR}$ with 95\% person-level cluster bootstrap CIs on \texttt{task\_b\_pooled} ($n = 7{,}788$). Every tradition straddles zero within $\pm 0.011$ MRR and sits far below the pre-specified $+0.020$ practical-significance gate (red dotted line).}
+\label{fig:forest}
+\end{figure}
